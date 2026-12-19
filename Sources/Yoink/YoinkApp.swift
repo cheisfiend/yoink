@@ -11,7 +11,7 @@ struct YoinkApp: App {
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified)
-        .defaultSize(width: 580, height: 560)
+        .defaultSize(width: 610, height: 560)
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("Paste Video Link") {

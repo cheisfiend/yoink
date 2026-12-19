@@ -39,6 +39,7 @@ struct DownloadItem: Identifiable, Equatable, Sendable {
     var platform: VideoPlatform
     var quality: VideoQuality
     var container: VideoContainer
+    var audioFormat: AudioFormat
     var outputDirectory: URL
     var thumbnailURL: URL?
     var state: DownloadState
@@ -57,6 +58,7 @@ struct DownloadItem: Identifiable, Equatable, Sendable {
         platform: VideoPlatform,
         quality: VideoQuality,
         container: VideoContainer,
+        audioFormat: AudioFormat = .m4a,
         outputDirectory: URL,
         thumbnailURL: URL? = nil,
         state: DownloadState = .preparing,
@@ -74,6 +76,7 @@ struct DownloadItem: Identifiable, Equatable, Sendable {
         self.platform = platform
         self.quality = quality
         self.container = container
+        self.audioFormat = audioFormat
         self.outputDirectory = outputDirectory
         self.thumbnailURL = thumbnailURL
         self.state = state

@@ -31,6 +31,7 @@ final class AppViewModel: ObservableObject {
     @AppStorage("downloadDirectoryPath") private var storedDownloadDirectoryPath: String = ""
     @AppStorage("defaultQuality") private var storedQualityRaw: String = VideoQuality.best.rawValue
     @AppStorage("defaultContainer") private var storedContainerRaw: String = VideoContainer.mp4.rawValue
+    @AppStorage("defaultAudioFormat") private var storedAudioFormatRaw: String = AudioFormat.m4a.rawValue
     @AppStorage("embedMetadata") var embedMetadata: Bool = true
     @AppStorage("embedThumbnail") var embedThumbnail: Bool = true
     @AppStorage("downloadSubtitles") var downloadSubtitles: Bool = false
@@ -50,6 +51,9 @@ final class AppViewModel: ObservableObject {
     @Published var selectedContainer: VideoContainer = .mp4 {
         didSet { storedContainerRaw = selectedContainer.rawValue }
     }
+    @Published var selectedAudioFormat: AudioFormat = .m4a {
+        didSet { storedAudioFormatRaw = selectedAudioFormat.rawValue }
+    }
     @Published var outputDirectory: URL
 
     @Published var alertMessage: String?
@@ -60,6 +64,7 @@ final class AppViewModel: ObservableObject {
     init() {
         let initialQuality = VideoQuality(rawValue: UserDefaults.standard.string(forKey: "defaultQuality") ?? "") ?? .best
         let initialContainer = VideoContainer(rawValue: UserDefaults.standard.string(forKey: "defaultContainer") ?? "") ?? .mp4
+        let initialAudioFormat = AudioFormat(rawValue: UserDefaults.standard.string(forKey: "defaultAudioFormat") ?? "") ?? .m4a
         let fallbackDownloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Downloads", isDirectory: true)
         let savedPath = UserDefaults.standard.string(forKey: "downloadDirectoryPath") ?? ""
@@ -75,6 +80,7 @@ final class AppViewModel: ObservableObject {
         self.tools = ToolLocator.locateAll(customYtDlpPath: customYt, customFFmpegPath: customFf)
         self.selectedQuality = initialQuality
         self.selectedContainer = initialContainer
+        self.selectedAudioFormat = initialAudioFormat
         self.outputDirectory = initialDir
 
         Task {
@@ -248,6 +254,7 @@ final class AppViewModel: ObservableObject {
             platform: matchingPreview?.platform ?? URLClassifier.classify(url),
             quality: selectedQuality,
             container: selectedContainer,
+            audioFormat: selectedAudioFormat,
             outputDirectory: outputDirectory,
             thumbnailURL: matchingPreview?.thumbnailURL,
             state: .preparing
@@ -257,6 +264,7 @@ final class AppViewModel: ObservableObject {
         let options = DownloadOptions(
             quality: selectedQuality,
             container: selectedContainer,
+            audioFormat: selectedAudioFormat,
             outputDirectory: outputDirectory,
             embedMetadata: embedMetadata,
             embedThumbnail: embedThumbnail,
@@ -287,6 +295,7 @@ final class AppViewModel: ObservableObject {
         let options = DownloadOptions(
             quality: item.quality,
             container: item.container,
+            audioFormat: item.audioFormat,
             outputDirectory: item.outputDirectory,
             embedMetadata: embedMetadata,
             embedThumbnail: embedThumbnail,

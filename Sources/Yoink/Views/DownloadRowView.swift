@@ -58,7 +58,7 @@ struct DownloadRowView: View {
         }
         .contextMenu {
             if item.state == .completed {
-                Button("Open Video", action: onOpen)
+                Button(item.quality.isAudioOnly ? "Open Audio" : "Open Video", action: onOpen)
                 Button("Reveal in Finder", action: onReveal)
                 Divider()
             }
@@ -162,7 +162,7 @@ struct DownloadRowView: View {
 
     private var formatSummary: String {
         if item.quality.isAudioOnly {
-            return "M4A"
+            return item.audioFormat.shortLabel
         }
         return "\(item.quality.shortLabel) • \(item.container.shortLabel)"
     }
@@ -192,8 +192,8 @@ struct DownloadRowView: View {
                         .font(.body)
                 }
                 .buttonStyle(.borderless)
-                .help("Open Video")
-                .accessibilityLabel("Open Video")
+                .help(item.quality.isAudioOnly ? "Open Audio" : "Open Video")
+                .accessibilityLabel(item.quality.isAudioOnly ? "Open Audio" : "Open Video")
 
                 Button(action: onReveal) {
                     Image(systemName: "folder")

@@ -31,7 +31,7 @@ struct ContentView: View {
             downloadsSection
         }
         .padding(18)
-        .frame(minWidth: 500, idealWidth: 580, minHeight: 460, idealHeight: 560)
+        .frame(minWidth: 530, idealWidth: 610, minHeight: 460, idealHeight: 560)
         .background(Color(nsColor: .windowBackgroundColor))
         .overlay {
             if isDropTargeted {
@@ -159,24 +159,33 @@ struct ContentView: View {
                     }
                 }
                 .labelsHidden()
-                .frame(minWidth: 145)
+                .frame(minWidth: 130)
                 .accessibilityLabel("Video Quality")
             }
 
-            if !viewModel.selectedQuality.isAudioOnly {
-                HStack(spacing: 6) {
-                    Text("Format")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                Text("Format")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
 
+                if viewModel.selectedQuality.isAudioOnly {
+                    Picker("Format", selection: $viewModel.selectedAudioFormat) {
+                        ForEach(AudioFormat.allCases) { format in
+                            Text(format.label).tag(format)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(minWidth: 165)
+                    .accessibilityLabel("Audio Format")
+                } else {
                     Picker("Format", selection: $viewModel.selectedContainer) {
                         ForEach(VideoContainer.allCases) { format in
                             Text(format.label).tag(format)
                         }
                     }
                     .labelsHidden()
-                    .frame(minWidth: 130)
-                    .accessibilityLabel("Container Format")
+                    .frame(minWidth: 145)
+                    .accessibilityLabel("Video Format")
                 }
             }
 
@@ -193,7 +202,7 @@ struct ContentView: View {
             .controlSize(.large)
             .keyboardShortcut(.return, modifiers: .command)
             .disabled(!viewModel.canDownload)
-            .help(viewModel.canDownload ? "Download video (⌘↩)" : "Paste a valid video link first")
+            .help(viewModel.canDownload ? (viewModel.selectedQuality.isAudioOnly ? "Download audio (⌘↩)" : "Download video (⌘↩)") : "Paste a valid video link first")
         }
     }
 

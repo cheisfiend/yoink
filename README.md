@@ -6,7 +6,7 @@ A simple, native macOS SwiftUI video downloader. Paste or drag-and-drop a link f
 
 - **Native macOS GUI** — clean SwiftUI window with unified toolbar, Light/Dark mode support, VoiceOver labels, standard keyboard shortcuts, and native Settings (`⌘,`).
 - **Simple Paste & Download** — paste button (`⇧⌘V`), URL auto-validation, drag-and-drop link support, and automatic preview fetching (thumbnail, title, uploader, duration, max resolution).
-- **High-Quality Options** — Best Available, 4K (2160p), 1080p HD, 720p HD, 480p, or Audio Only (M4A), with MP4 (QuickTime-compatible), MKV, or Original container options.
+- **High-Quality Options** — Best Available, 4K (2160p), 1080p HD, 720p HD, 480p, or Audio Only. Video formats: MP4 (QuickTime-compatible), MOV (QuickTime), WebM, MKV, or Original. Audio formats: M4A (AAC), MP3 (Low — 128 kbps), MP3 (High — 320 kbps), or Lossless (FLAC).
 - **Progress Queue** — live download progress bars with percentage, size, speed, ETA, cancel, retry, open video, and reveal in Finder actions.
 - **Smart Tool Detection** — automatically locates `yt-dlp`, `ffmpeg`, `brew`, and JS runtimes (`deno`/`node`), with one-click Homebrew install/update inside the app.
 

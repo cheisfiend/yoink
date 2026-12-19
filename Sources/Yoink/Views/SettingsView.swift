@@ -17,7 +17,7 @@ struct SettingsView: View {
                     Label("Tools", systemImage: "wrench.and.screwdriver")
                 }
         }
-        .frame(width: 480, height: 390)
+        .frame(width: 480, height: 420)
     }
 
     private var generalTab: some View {
@@ -41,9 +41,15 @@ struct SettingsView: View {
                     }
                 }
 
-                Picker("Container", selection: $viewModel.selectedContainer) {
+                Picker("Video Format", selection: $viewModel.selectedContainer) {
                     ForEach(VideoContainer.allCases) { container in
                         Text(container.label).tag(container)
+                    }
+                }
+
+                Picker("Audio Format", selection: $viewModel.selectedAudioFormat) {
+                    ForEach(AudioFormat.allCases) { format in
+                        Text(format.label).tag(format)
                     }
                 }
             }

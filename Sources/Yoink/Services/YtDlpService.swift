@@ -370,12 +370,20 @@ enum YtDlpService {
 
         if options.quality.isAudioOnly {
             if tools.hasFFmpeg {
-                args.append(contentsOf: ["-x", "--audio-format", "m4a", "--audio-quality", "0"])
+                args.append(contentsOf: [
+                    "-x",
+                    "--audio-format", options.audioFormat.ytDlpAudioFormat,
+                    "--audio-quality", options.audioFormat.ytDlpAudioQuality
+                ])
             }
         } else if tools.hasFFmpeg {
             switch options.container {
             case .mp4:
                 args.append(contentsOf: ["-S", "res,ext:mp4:m4a", "--merge-output-format", "mp4"])
+            case .mov:
+                args.append(contentsOf: ["-S", "vcodec:h264,res,acodec:aac", "--merge-output-format", "mov", "--remux-video", "mov"])
+            case .webm:
+                args.append(contentsOf: ["-S", "res,ext:webm,vcodec:vp9,acodec:opus", "--merge-output-format", "webm/mkv", "--recode-video", "webm"])
             case .mkv:
                 args.append(contentsOf: ["--merge-output-format", "mkv"])
             case .original:
@@ -386,12 +394,13 @@ enum YtDlpService {
         if options.embedMetadata && tools.hasFFmpeg {
             args.append("--embed-metadata")
         }
-        if options.embedThumbnail && tools.hasFFmpeg {
+        let supportsThumbnail = options.quality.isAudioOnly || options.container.supportsEmbeddedThumbnail
+        if options.embedThumbnail && tools.hasFFmpeg && supportsThumbnail {
             args.append("--embed-thumbnail")
         }
         if options.downloadSubtitles {
             args.append(contentsOf: ["--write-subs", "--write-auto-subs", "--sub-langs", "en.*"])
-            if tools.hasFFmpeg && options.container == .mp4 && !options.quality.isAudioOnly {
+            if tools.hasFFmpeg && !options.quality.isAudioOnly && options.container.supportsEmbeddedSubtitles {
                 args.append("--embed-subs")
             }
         }
