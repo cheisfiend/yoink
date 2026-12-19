@@ -566,32 +566,66 @@ enum YtDlpService {
 private final class LockedBuffer: @unchecked Sendable {
     enum Channel { case stdout, stderr }
     private let lock = NSLock()
-    private var stdoutBuf = ""
-    private var stderrBuf = ""
+    private var stdoutBuf = Data()
+    private var stderrBuf = Data()
 
     func append(_ data: Data, channel: Channel) -> [String] {
-        guard let chunk = String(data: data, encoding: .utf8) else { return [] }
+        guard !data.isEmpty else { return [] }
         lock.lock()
         defer { lock.unlock() }
 
-        var buf = channel == .stdout ? stdoutBuf : stderrBuf
-        buf.append(chunk.replacingOccurrences(of: "\r", with: "\n"))
-        var lines: [String] = []
-        while let newlineIndex = buf.firstIndex(of: "\n") {
-            let line = String(buf[..<newlineIndex])
-            lines.append(line)
-            buf = String(buf[buf.index(after: newlineIndex)...])
+        switch channel {
+        case .stdout:
+            return Self.extractLines(from: &stdoutBuf, appending: data)
+        case .stderr:
+            return Self.extractLines(from: &stderrBuf, appending: data)
         }
-        if channel == .stdout { stdoutBuf = buf } else { stderrBuf = buf }
-        return lines
     }
 
     func flush(channel: Channel) -> [String] {
         lock.lock()
         defer { lock.unlock() }
-        let buf = channel == .stdout ? stdoutBuf : stderrBuf
-        if channel == .stdout { stdoutBuf = "" } else { stderrBuf = "" }
-        return buf.isEmpty ? [] : [buf]
+
+        let remaining: Data
+        switch channel {
+        case .stdout:
+            remaining = stdoutBuf
+            stdoutBuf.removeAll(keepingCapacity: false)
+        case .stderr:
+            remaining = stderrBuf
+            stderrBuf.removeAll(keepingCapacity: false)
+        }
+        return remaining.isEmpty ? [] : [String(decoding: remaining, as: UTF8.self)]
+    }
+
+    /// Buffers raw bytes per channel and splits only on ASCII CR/LF bytes (which can never
+    /// appear inside a multi-byte UTF-8 sequence), decoding each line only once complete.
+    private static func extractLines(from buf: inout Data, appending data: Data) -> [String] {
+        let previousCount = buf.count
+        buf.append(data)
+
+        var lines: [String] = []
+        var lineStart = buf.startIndex
+        var index = buf.index(buf.startIndex, offsetBy: previousCount)
+        while index < buf.endIndex {
+            let byte = buf[index]
+            if byte == 0x0A || byte == 0x0D {
+                if index > lineStart {
+                    lines.append(String(decoding: buf[lineStart..<index], as: UTF8.self))
+                }
+                index = buf.index(after: index)
+                lineStart = index
+            } else {
+                index = buf.index(after: index)
+            }
+        }
+
+        if lineStart == buf.endIndex {
+            buf.removeAll(keepingCapacity: false)
+        } else if lineStart > buf.startIndex {
+            buf = Data(buf[lineStart...])
+        }
+        return lines
     }
 }
 
