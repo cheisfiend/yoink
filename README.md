@@ -1,6 +1,6 @@
 # Yoink!
 
-A simple, native macOS SwiftUI video downloader built following Apple's Human Interface Guidelines (HIG). Paste or drag-and-drop a link from YouTube, TikTok, Instagram, X, Reddit, Vimeo, and other sites supported by `yt-dlp` to download it in high quality.
+A simple, native macOS SwiftUI video downloader. Paste or drag-and-drop a link from YouTube, TikTok, Instagram, X, Reddit, Vimeo, and other sites supported by `yt-dlp` to download it in high quality.
 
 ## Features
 
